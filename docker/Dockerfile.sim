@@ -1,0 +1,73 @@
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV ROS_DISTRO=jazzy
+
+RUN apt-get update && apt-get install -y \
+    software-properties-common \
+    curl \
+    gnupg2 \
+    lsb-release \
+    git \
+    python3-pip \
+    python3-venv \
+    python3-full \
+    python3-jinja2 \
+    python3-numpy \
+    python3-empy \
+    python3-toml \
+    python3-yaml \
+    python3-kconfiglib \
+    python3-jsonschema \
+    python3-lark \
+    ninja-build \
+    ccache \
+    cmake \
+    zip \
+    unzip \
+    rsync \
+    ca-certificates \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Clone and build Micro-XRCE-DDS-Agent
+RUN git clone https://github.com/eProsima/Micro-XRCE-DDS-Agent.git /opt/Micro-XRCE-DDS-Agent && \
+    cd /opt/Micro-XRCE-DDS-Agent && \
+    mkdir build && cd build && \
+    cmake .. && \
+    make -j$(nproc) && \
+    make install && \
+    ldconfig /usr/local/lib
+
+# ROS 2 Jazzy apt repository
+RUN curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key \
+    -o /usr/share/keyrings/ros-archive-keyring.gpg
+RUN echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release; echo $UBUNTU_CODENAME) main" \
+    > /etc/apt/sources.list.d/ros2.list
+
+# Gazebo Harmonic is distributed from OSRF's repository on Ubuntu 24.04.
+# It supplies the `gz sim` command used by the PX4 launcher.
+RUN curl -fsSL https://packages.osrfoundation.org/gazebo.gpg \
+    -o /usr/share/keyrings/pkgs-osrf-archive-keyring.gpg && \
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/pkgs-osrf-archive-keyring.gpg] https://packages.osrfoundation.org/gazebo/ubuntu-stable $(. /etc/os-release; echo $UBUNTU_CODENAME) main" \
+    > /etc/apt/sources.list.d/gazebo-stable.list
+
+# Install ROS 2 Jazzy base packages
+RUN apt-get update && apt-get install -y \
+    ros-$ROS_DISTRO-ros-base \
+    gz-harmonic \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python-based tooling via pip as fallback for packages not available
+ENV VIRTUAL_ENV=/opt/venv
+ENV PATH="$VIRTUAL_ENV/bin:$PATH"
+
+RUN python3 -m venv /opt/venv && \
+    /opt/venv/bin/python -m pip install --upgrade pip setuptools wheel && \
+    /opt/venv/bin/pip install --no-cache-dir numpy colcon-common-extensions vcstool rosdep
+
+WORKDIR /workspaces/drone
+
+# Start a plain shell. If ROS is required, update this to source
+# the appropriate ROS setup script after installing ROS in the image.
+CMD ["bash"]

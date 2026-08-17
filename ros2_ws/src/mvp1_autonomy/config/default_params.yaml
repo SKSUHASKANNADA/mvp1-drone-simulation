@@ -1,0 +1,61 @@
+planner_node:
+  ros__parameters:
+    linear_speed_mps: 0.25
+    angular_speed_rps: 0.5
+    planner_hz: 10.0
+    llm_plan_topic: /mvp1/llm_plan
+
+obstacle_node:
+  ros__parameters:
+    safety_hz: 20.0
+    obstacle_distance_m: 1.0
+    critical_distance_m: 0.6
+
+mission_node:
+  ros__parameters:
+    mission_duration_s: 180
+
+failsafe_node:
+  ros__parameters:
+    heartbeat_timeout_s: 1.0
+
+logger_node:
+  ros__parameters:
+    log_hz: 2.0
+
+speed_telemetry_node:
+  ros__parameters:
+    publish_hz: 2.0
+    model_name: x500
+    speed_topic: /mvp1/speed_mps
+
+groq_autonomy_node:
+  ros__parameters:
+    api_key_env: GROQ_API_KEY
+    api_url: https://api.groq.com/openai/v1/chat/completions
+    model: llama-3.1-8b-instant
+    mission_prompt: Survey the classroom slowly, avoid obstacles, and land safely after 180 seconds.
+    publish_hz: 2.0
+    default_linear_speed_mps: 0.25
+    default_angular_speed_rps: 0.5
+    mission_duration_s: 180
+
+random_fly_node:
+  ros__parameters:
+    world_name: classroom_mvp1
+    model_name: x500
+    update_hz: 2.0
+    x_limit: 3.2
+    y_limit: 2.2
+    z_height: 0.8
+
+slam_viz_node:
+  ros__parameters:
+    publish_hz: 2.0
+    model_name: x500
+    world_frame: map
+    map_resolution_m: 0.1
+    map_width_m: 10.0
+    map_height_m: 8.0
+    map_origin_x_m: -5.0
+    map_origin_y_m: -4.0

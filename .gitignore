@@ -1,0 +1,33 @@
+# PX4 Autopilot directories (have their own git repos - use submodules if needed)
+PX4-Autopilot/
+PX4-Autopilot-v1.16/
+
+# Large build/log files
+docker-build.log
+docker-build-error.log
+
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# ROS2 build artifacts
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# VS Code settings (optional - keep if you want to share workspace settings)
+# .vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment files (never commit secrets)
+.env
+*.env

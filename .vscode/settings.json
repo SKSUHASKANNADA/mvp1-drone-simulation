@@ -1,0 +1,11 @@
+{
+    "cmake.sourceDirectory": "D:/drone/PX4-Autopilot-v1.16",
+    "python.analysis.stubPath": "typings",
+    "python.analysis.extraPaths": [
+        "d:/drone/typings",
+        "d:/drone/ros2_ws/src/mvp1_autonomy",
+        "d:/drone/ros2_ws/install/mvp1_autonomy/lib/python3.12/site-packages"
+    ],
+    "python.analysis.useLibraryCodeForTypes": true,
+    "python.analysis.autoSearchPaths": true
+}
