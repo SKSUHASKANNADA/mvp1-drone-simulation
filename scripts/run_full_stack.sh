@@ -7,6 +7,13 @@ WS_DIR="/workspaces/drone/ros2_ws"
 # Default fast path: reuse existing build artifacts unless explicitly forced.
 FORCE_BUILD="${MVP1_FORCE_BUILD:-0}"
 
+# Kill any stale colcon/rosidl build processes that could starve the simulation of CPU.
+pkill -9 -f 'colcon build' >/dev/null 2>&1 || true
+pkill -9 -f 'rosidl_generator' >/dev/null 2>&1 || true
+pkill -9 -f 'cmake --build' >/dev/null 2>&1 || true
+sleep 1
+echo "[MVP1] Cleared any stale build processes."
+
 ROS2_LAUNCH_ARGS=()
 if [ "${USE_LLM_AUTOMATION:-0}" = "1" ]; then
   ROS2_LAUNCH_ARGS+=(use_llm_automation:=true)

@@ -18,5 +18,9 @@ else
 	docker compose -f docker-compose.sim.yml up -d
 fi
 
+# Kill any stale colcon/rosidl build processes that could starve the simulation of CPU.
+docker exec mvp1-sim bash -lc "pkill -9 -f 'colcon build' >/dev/null 2>&1 || true; pkill -9 -f 'rosidl_generator' >/dev/null 2>&1 || true; pkill -9 -f 'cmake --build' >/dev/null 2>&1 || true; sleep 1"
+echo "[MVP1] Cleared any stale build processes."
+
 docker exec -d mvp1-sim bash -lc "bash /workspaces/drone/scripts/run_full_stack.sh"
 echo "[MVP1] Full stack started in background. Use: docker exec -it mvp1-sim bash"

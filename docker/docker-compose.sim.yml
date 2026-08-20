@@ -18,5 +18,5 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '3.0'
-          memory: 3G
+          cpus: '6.0'
+          memory: 6G

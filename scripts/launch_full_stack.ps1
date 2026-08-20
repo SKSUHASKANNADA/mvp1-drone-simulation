@@ -81,6 +81,10 @@ if ($LASTEXITCODE -ne 0) {
 	Write-Warning "Startup cleanup returned exit code $LASTEXITCODE. Continuing with fresh launch."
 }
 
+# Kill any stale colcon/rosidl build processes that could starve the simulation of CPU.
+docker exec mvp1-sim bash -lc "pkill -9 -f 'colcon build' >/dev/null 2>&1 || true; pkill -9 -f 'rosidl_generator' >/dev/null 2>&1 || true; pkill -9 -f 'cmake --build' >/dev/null 2>&1 || true; sleep 1"
+Write-Host "[MVP1] Cleared any stale build processes."
+
 $dockerExecArgs = @(
 	"exec",
 	"-d"
